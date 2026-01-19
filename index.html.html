@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Playbook ISP — Falhas em Jogos Online (N1/N2/CGR)</title>
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.58);
+      --brand: #6ee7ff;
+      --brand2:#a78bfa;
+      --ok:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 10% 0%, rgba(110,231,255,.18), transparent 60%),
+        radial-gradient(800px 380px at 85% 5%, rgba(167,139,250,.18), transparent 55%),
+        radial-gradient(900px 520px at 50% 110%, rgba(52,211,153,.10), transparent 55%),
+        linear-gradient(180deg, #070b14, #0b1220 40%, #070b14);
+    }
+
+    .page{
+      max-width: 1080px;
+      margin: 44px auto 90px;
+      padding: 0 20px;
+    }
+
+    /* Top bar */
+    .top{
+      display:flex;
+      gap:18px;
+      align-items: stretch;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-height: 86px;
+    }
+    .logo{
+      width:44px; height:44px;
+      border-radius: 14px;
+      background:
+        radial-gradient(14px 14px at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.0) 65%),
+        linear-gradient(135deg, rgba(110,231,255,.9), rgba(167,139,250,.9));
+      box-shadow: 0 10px 30px rgba(110,231,255,.15);
+      border: 1px solid rgba(255,255,255,.22);
+      flex: 0 0 auto;
+    }
+    .brand h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing: .2px;
+      line-height: 1.2;
+    }
+    .brand p{
+      margin:4px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .meta{
+      width: 360px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .pillrow{ display:flex; flex-wrap: wrap; gap: 8px; }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius: 99px;
+      background: var(--brand);
+      box-shadow: 0 0 0 4px rgba(110,231,255,.16);
+    }
+
+    /* Layout grid */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .section-title h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing: .2px;
+    }
+    .section-title span{
+      color: var(--muted2);
+      font-size: 12px;
+    }
+
+    .lead{
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    /* Two-column list blocks */
+    .kpi{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi .box{
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 12px 12px;
+      min-height: 78px;
+    }
+    .kpi .box h3{
+      margin:0 0 6px;
+      font-size: 12.5px;
+      letter-spacing: .2px;
+      color: rgba(255,255,255,.88);
+    }
+    .kpi .box p{
+      margin:0;
+      color: var(--muted2);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Flowchart */
+    .flow{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .node{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      padding: 12px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .node::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(300px 90px at 20% 10%, rgba(110,231,255,.12), transparent 60%);
+      pointer-events:none;
+    }
+    .node .row{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .node .tag{
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .node h4{
+      margin:0 0 6px;
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+    .node p{
+      margin:0;
+      color: var(--muted2);
+      font-size: 12.2px;
+      line-height: 1.5;
+    }
+    .arrow{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color: rgba(255,255,255,.45);
+      font-size: 16px;
+    }
+
+    /* Table */
+    table{
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+    thead th{
+      text-align:left;
+      font-size: 12px;
+      padding: 12px 12px;
+      color: rgba(255,255,255,.9);
+      background: rgba(255,255,255,.08);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    tbody td{
+      padding: 11px 12px;
+      font-size: 12.2px;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    tbody tr:last-child td{ border-bottom: 0; }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.82);
+      white-space: nowrap;
+    }
+    .b-ok{ border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.10); }
+    .b-warn{ border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.10); }
+    .b-bad{ border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.10); }
+
+    /* Command blocks */
+    .cmd{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,.88);
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding: 12px 12px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    /* Checklist */
+    .checklist{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .check{
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .check ul{
+      margin:0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 12.2px;
+      line-height: 1.55;
+    }
+    .check li{ margin: 6px 0; }
+
+    /* Footer */
+    .footer{
+      margin-top: 18px;
+      color: var(--muted2);
+      font-size: 11.5px;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .hr{
+      height:1px;
+      background: rgba(255,255,255,.10);
+      margin: 16px 0;
+    }
+
+    /* Print */
+    @media print{
+      body{
+        background: #fff;
+        color: #0b1220;
+      }
+      .page{ margin: 0; max-width: 100%; }
+      .card, .brand, .meta{
+        box-shadow: none !important;
+        background: #fff !important;
+        border-color: #e5e7eb !important;
+      }
+      .brand p, .lead, .kpi .box p, tbody td, .footer, .node p, .pill{
+        color: #334155 !important;
+      }
+      .section-title span{ color: #475569 !important; }
+      .logo{
+        box-shadow: none !important;
+        border-color: #e5e7eb !important;
+      }
+      .pill, .node, .kpi .box, .check{
+        background: #f8fafc !important;
+        border-color: #e5e7eb !important;
+      }
+      table{ border-color:#e5e7eb !important; }
+      thead th{ background:#f1f5f9 !important; color:#0f172a !important; }
+      .cmd{
+        background:#0b1220 !important;
+        color:#fff !important;
+        border-color:#0b1220 !important;
+      }
+      .badge{
+        background:#f1f5f9 !important;
+        border-color:#e5e7eb !important;
+        color:#0f172a !important;
+      }
+      .b-ok{ border-color:#10b981 !important; }
+      .b-warn{ border-color:#f59e0b !important; }
+      .b-bad{ border-color:#ef4444 !important; }
+      a{ color: inherit; text-decoration: none; }
+      .top{ break-inside: avoid; }
+      .card{ break-inside: avoid; page-break-inside: avoid; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Playbook ISP — Falhas em Jogos Online</h1>
+          <p>Fluxo N1/N2/CGR • Diagnóstico de rota • Tratativas por jogo • Checklist operacional</p>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="pillrow">
+          <span class="pill"><span class="dot"></span> Documento interno</span>
+          <span class="pill">Versão: 1.0</span>
+          <span class="pill">Região: MG / SP / RJ / ES</span>
+        </div>
+        <div class="pillrow">
+          <span class="pill">Foco: Suporte avançado (N2) + Engenharia (CGR)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="card">
+        <div class="section-title">
+          <h2>1) Objetivo e Escopo</h2>
+          <span>uso diário no atendimento</span>
+        </div>
+        <p class="lead">
+          Padronizar o atendimento e reduzir o tempo de diagnóstico para reclamações de <b>lag</b>, <b>packet loss</b>,
+          <b>desconexões</b> e <b>NAT</b> em jogos online. O fluxo abaixo ajuda a separar rapidamente:
+          <b>problema local (Wi-Fi/CPE)</b>, <b>rede do ISP</b> (última milha/backbone) e <b>problema externo</b> (rota/servidor).
+        </p>
+
+        <div class="kpi">
+          <div class="box">
+            <h3>Camada 1 — Cliente / LAN</h3>
+            <p>Wi-Fi, roteador/CPE, cabo, interferência, bufferbloat, CPU alta, drivers/firmware.</p>
+          </div>
+          <div class="box">
+            <h3>Camada 2 — Acesso / Agregação</h3>
+            <p>Congestionamento no POP/OLT, uplink saturado, microquedas, erros/CRC, VLAN/backhaul.</p>
+          </div>
+          <div class="box">
+            <h3>Camada 3 — Backbone / Rota</h3>
+            <p>BGP/peering, upstream, rota longa (SP × RJ), perda em hops externos, destinos cloud (AWS/Google/Azure).</p>
+          </div>
+          <div class="box">
+            <h3>Indicadores típicos</h3>
+            <p><b>Ping alto</b>, <b>jitter</b>, <b>loss</b>, queda em horários de pico, “só um jogo” afetado.</p>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="section-title">
+          <h2>2) Fluxo Operacional N1 → N2 → CGR</h2>
+          <span>padrão ISP</span>
+        </div>
+
+        <div class="flow">
+          <div class="node">
+            <div class="row">
+              <div>
+                <h4>Entrada: “jogo com lag / cai / ping alto”</h4>
+                <p>Registrar: jogo, cidade/POP, horário, cabeado/Wi-Fi, outros serviços afetados, 2º dispositivo testado.</p>
+              </div>
+              <div class="tag">Triagem</div>
+            </div>
+          </div>
+          <div class="arrow">↓</div>
+
+          <div class="node">
+            <div class="row">
+              <div>
+                <h4>N1 — Validação básica</h4>
+                <p>Orientar teste <b>cabeado</b>, reinício ONT/CPE, troca de porta/cabo, verificação de Wi-Fi/canal, speedtest e teste em outro dispositivo.</p>
+              </div>
+              <div class="tag">N1</div>
+            </div>
+          </div>
+          <div class="arrow">↓</div>
+
+          <div class="node">
+            <div class="row">
+              <div>
+                <h4>N2 — Diagnóstico técnico</h4>
+                <p>Coletar evidências: <b>ping contínuo</b>, <b>traceroute</b> e <b>pathping</b>. Identificar onde inicia o loss/jitter (LAN, ISP, externo).</p>
+              </div>
+              <div class="tag">N2</div>
+            </div>
+          </div>
+          <div class="arrow">↓</div>
+
+          <div class="node">
+            <div class="row">
+              <div>
+                <h4>Decisão: ISP × Externo</h4>
+                <p><b>ISP</b>: loss/CRC/saturação dentro da rede ou múltiplos clientes na mesma área. <b>Externo</b>: loss após saída/upstream ou apenas um destino específico.</p>
+              </div>
+              <div class="tag">Decisão</div>
+            </div>
+          </div>
+          <div class="arrow">↓</div>
+
+          <div class="node">
+            <div class="row">
+              <div>
+                <h4>CGR — Engenharia / NOC</h4>
+                <p>Checar interfaces, saturação, BGP/peering, rota preferencial (SP/RJ), upstream, mitigação e monitoramento pós-correção.</p>
+              </div>
+              <div class="tag">CGR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="section-title">
+          <h2>3) Comandos e Evidências (padrão N2)</h2>
+          <span>Windows</span>
+        </div>
+        <div class="cmd">
+ping -n 50 &lt;IP_ou_host&gt;<br/>
+tracert &lt;IP_ou_host&gt;<br/>
+pathping &lt;IP_ou_host&gt;
+        </div>
+        <p class="lead" style="margin-top:10px">
+          Interpretação prática: <b>loss/jitter antes de sair do ISP</b> tende a indicar problema interno (acesso/backbone).
+          <b>loss apenas após o upstream</b> geralmente indica rota externa ou destino.
+        </p>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="card">
+        <div class="section-title">
+          <h2>4) Checklist rápido (N2)</h2>
+          <span>antes de escalar</span>
+        </div>
+
+        <div class="checklist">
+          <div class="check">
+            <ul>
+              <li>Cliente testou <b>cabeado</b>?</li>
+              <li>Testou em <b>outro dispositivo</b>?</li>
+              <li>Problema ocorre em <b>horário fixo</b> (19–23h)?</li>
+              <li>Afeta <b>outros serviços</b> (streaming/VoIP)?</li>
+            </ul>
+          </div>
+          <div class="check">
+            <ul>
+              <li>Coletou <b>ping</b> + <b>tracert</b> + <b>pathping</b>?</li>
+              <li>Identificou o hop onde começa o <b>loss</b>?</li>
+              <li>Registrou <b>cidade/POP</b> e ASN/rota?</li>
+              <li>Há <b>outros chamados</b> iguais na área?</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="section-title">
+          <h2>5) Quando escalar para CGR</h2>
+          <span>critérios objetivos</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Condição</th>
+              <th>Indício</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge b-bad">Perda dentro do ISP</span></td>
+              <td>Loss/CRC/saturação em hops/links internos</td>
+              <td>Escalar com evidências (horário + POP + testes)</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-warn">Múltiplos clientes</span></td>
+              <td>Mesmo jogo/mesmo horário/mesma cidade</td>
+              <td>Abrir incidente e correlação por região</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-warn">Piora noturna</span></td>
+              <td>Ping/loss aumenta 19–23h</td>
+              <td>Analisar capacidade e balanceamento</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-ok">Externo</span></td>
+              <td>Loss após upstream/fora do ISP</td>
+              <td>Orientar cliente + manter evidências; avaliar rota</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="height:18px"></div>
+
+    <!-- FULL WIDTH: Games -->
+    <div class="card">
+      <div class="section-title">
+        <h2>6) Jogos com maior volume e tratativas (playbook)</h2>
+        <span>foco ISP • ações individuais</span>
+      </div>
+
+      <p class="lead">
+        Abaixo estão os títulos que mais geram atendimento em ISPs por sintomas de rede (ping/loss/quedas/NAT).
+        Use como “receita”: <b>coleta → evidência → decisão → ação</b>.
+      </p>
+
+      <table style="margin-top:12px">
+        <thead>
+          <tr>
+            <th style="width: 16%">Jogo</th>
+            <th style="width: 22%">Falhas mais reclamadas</th>
+            <th style="width: 30%">Verificação (N2)</th>
+            <th style="width: 32%">Tratativa recomendada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Valorant</b></td>
+            <td>Ping alto, packet loss, desconexões</td>
+            <td>Ver rota (SP×RJ), identificar hop de loss, comparar horários; testar cabeado</td>
+            <td>Se rota longa: evidenciar e acionar engenharia p/ preferir saída/peering adequado; orientar cliente sobre Wi-Fi/Bufferbloat</td>
+          </tr>
+
+          <tr>
+            <td><b>LoL</b></td>
+            <td>Lag, “teleporte”, quedas</td>
+            <td>Pathping + jitter; validar se só o jogo é afetado; testar DNS/IPv6 quando suspeito</td>
+            <td>Se loss/jitter interno: CGR; se externo: orientar e manter evidências; sugerir teste IPv6 on/off (conforme política interna)</td>
+          </tr>
+
+          <tr>
+            <td><b>Fortnite</b></td>
+            <td>Packet loss, ping variável</td>
+            <td>Rota a destinos cloud; verificar região selecionada no jogo; comparar com outros destinos</td>
+            <td>Orientar fixar região/servidor; se rota ruim: acionar CGR p/ otimização de saída/peering</td>
+          </tr>
+
+          <tr>
+            <td><b>CS2</b></td>
+            <td>Quedas, var/choke, ping oscilando</td>
+            <td>Tracert até servidor; verificar padrão de queda; correlacionar com CGNAT/timeout</td>
+            <td>Orientar cliente sobre cabo/Wi-Fi; avaliar política de NAT/timeout; em casos críticos considerar IP público/ajuste CGNAT (conforme oferta)</td>
+          </tr>
+
+          <tr>
+            <td><b>Warzone / CoD</b></td>
+            <td>NAT restrito, desconecta, matchmaking ruim</td>
+            <td>Checar se reclamação é de NAT/porta; validar UPnP/portas no CPE do cliente</td>
+            <td>Orientar UPnP/port forward; se CGNAT atrapalhando: oferecer IP público (quando aplicável) e registrar evidências</td>
+          </tr>
+
+          <tr>
+            <td><b>Free Fire</b></td>
+            <td>Lag noturno, ping alto</td>
+            <td>Ver janela 19–23h; comparar múltiplos clientes na mesma cidade/POP</td>
+            <td>Se for pico: CGR para capacidade/balanceamento; se for local: corrigir LAN/Wi-Fi</td>
+          </tr>
+
+          <tr>
+            <td><b>Roblox</b></td>
+            <td>Quedas de sala, instabilidade por servidor</td>
+            <td>Confirmar se é servidor específico; testar diferentes experiências/servidores; ver MTU/DNS quando suspeito</td>
+            <td>Orientar troca de servidor e teste cabeado; se rota externa ruim, acionar engenharia com evidências</td>
+          </tr>
+
+          <tr>
+            <td><b>GTA Online</b></td>
+            <td>Não conecta, sessão cai</td>
+            <td>Geralmente associado a NAT/portas; validar CPE/UPnP</td>
+            <td>Orientar UPnP/portas; se CGNAT: oferecer IP público (quando aplicável) e documentar teste</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="hr"></div>
+
+      <div class="section-title">
+        <h2>7) Matriz de decisão (sintoma → causa provável → ação)</h2>
+        <span>atalho de atendimento</span>
+      </div>
+
+      <table style="margin-top:12px">
+        <thead>
+          <tr>
+            <th style="width: 22%">Sintoma</th>
+            <th style="width: 38%">Causa provável</th>
+            <th style="width: 40%">Ação imediata</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Ping alto</b></td>
+            <td>Rota longa (saída indevida), congestionamento, Wi-Fi ruim</td>
+            <td>Teste cabeado → tracert → se rota longa: acionar CGR (BGP/peering); se pico: analisar capacidade</td>
+          </tr>
+          <tr>
+            <td><b>Teleporte / “travadas”</b></td>
+            <td>Packet loss/jitter, bufferbloat, interferência Wi-Fi</td>
+            <td>Pathping + teste cabeado; orientar QoS/SQM no CPE (quando aplicável); checar loss interno</td>
+          </tr>
+          <tr>
+            <td><b>Cai da partida</b></td>
+            <td>Microquedas, NAT/timeout, CPE instável</td>
+            <td>Checar estabilidade do link; revisar CGNAT/timeout; orientar UPnP/portas</td>
+          </tr>
+          <tr>
+            <td><b>Só 1 jogo afetado</b></td>
+            <td>Rota/destino específico, incidente do provedor do jogo</td>
+            <td>Coletar evidências e comparar rota; orientar cliente; avaliar otimização de saída se recorrente</td>
+          </tr>
+          <tr>
+            <td><b>Piora 19–23h</b></td>
+            <td>Congestionamento em acesso/agregação ou backbone</td>
+            <td>Correlacionar múltiplos clientes; abrir incidente; CGR para capacidade/balanceamento</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="hr"></div>
+
+      <div class="section-title">
+        <h2>8) Modelo de coleta (cola no ticket)</h2>
+        <span>padronização</span>
+      </div>
+
+      <div class="cmd">
+Jogo:<br/>
+Cidade/POP:<br/>
+Data/Hora (início/fim):<br/>
+Conexão: Cabeado / Wi-Fi (2.4/5 GHz)<br/>
+Dispositivo: PC / Console / Mobile<br/>
+Sintoma: Ping alto / Loss / Jitter / Queda / NAT<br/>
+Outros serviços afetados? (Sim/Não):<br/><br/>
+Evidências anexas:<br/>
+- ping (50 pacotes)<br/>
+- tracert<br/>
+- pathping<br/>
+- prints/horário do erro (se houver)
+      </div>
+    </div>
+
+    <div class="footer">
+      Este playbook é um guia operacional. Ajuste tratativas conforme políticas internas (CGNAT, oferta de IP público, peering e roteamento).
+      <br/>Dica de impressão: no Chrome/Edge use “Salvar como PDF” e marque “Gráficos de fundo”.
+    </div>
+  </div>
+</body>
+</html>
